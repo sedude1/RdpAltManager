@@ -1,5 +1,5 @@
 # Shared by Setup.ps1 and Uninstall.ps1. Keep this file plain ASCII (Windows PowerShell 5.1).
-$KitVersion = 'kit 3, 2026-12-23'
+$KitVersion = 'kit 4, 2026-12-23'
 $DataDir    = 'C:\ProgramData\RdpAltManager'
 $ConfigFile = Join-Path $DataDir 'config.json'
 $BackupFile = Join-Path $DataDir 'before-setup.json'
@@ -12,13 +12,8 @@ $CertName   = 'CN=RdpAltManager RDP Signing'
 $TsKey = 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server'
 $WrapperSettings = @(
     @("$TsKey\Licensing Core", 'EnableConcurrentSessions', 1, 'DWord'),
-    @('HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', 'AllowMultipleTSSessions', 1, 'DWord'),
-    @("$TsKey\AddIns\Clip Redirector", 'Name', 'RDPClip', 'String'),
-    @("$TsKey\AddIns\Clip Redirector", 'Type', 3, 'DWord'),
-    @("$TsKey\AddIns\DND Redirector", 'Name', 'RDPDND', 'String'),
-    @("$TsKey\AddIns\DND Redirector", 'Type', 3, 'DWord'),
-    @("$TsKey\AddIns\Dynamic VC", 'Type', -1, 'DWord')
-)
+    @('HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', 'AllowMultipleTSSessions', 1, 'DWord')
+)   # not "Terminal Server\AddIns": Windows ships those values itself and protects them from administrators
 
 # Every registry value setup changes: saved first, so uninstall can put it back.
 $Touched = @(
@@ -45,7 +40,21 @@ function Get-RegState([string]$Path, [string]$Name) {
     [pscustomobject]$state
 }
 
+function Set-RegIfNeeded([string]$Path, [string]$Name, $Value, [string]$Kind) {
+    # returns $false if Windows refuses; never changes permissions to force it
+    $now = Get-RegState $Path $Name
+    if ($now.Exists -and "$($now.Value)" -eq "$Value") { return $true }
+    try {
+        if (-not (Test-Path -LiteralPath $Path)) { New-Item -Path $Path -Force -ErrorAction Stop | Out-Null }
+        New-ItemProperty -LiteralPath $Path -Name $Name -Value $Value -PropertyType $Kind -Force -ErrorAction Stop | Out-Null
+        $true
+    } catch { $false }
+}
+
 function Restore-RegState($State) {
+    # leave it alone if it is already as it was (some saved values are ones only Windows may write)
+    $now = Get-RegState $State.Path $State.Name
+    if ($now.Exists -eq $State.Exists -and "$($now.Value)" -eq "$($State.Value)") { return }
     if ($State.Exists) {
         if (-not (Test-Path -LiteralPath $State.Path)) { New-Item -Path $State.Path -Force | Out-Null }
         New-ItemProperty -LiteralPath $State.Path -Name $State.Name -Value $State.Value -PropertyType $State.Kind -Force | Out-Null

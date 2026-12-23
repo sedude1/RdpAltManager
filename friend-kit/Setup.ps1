@@ -206,8 +206,7 @@ try {
         if ((Get-Service $s -ErrorAction SilentlyContinue).StartType -eq 'Disabled') { Set-Service $s -StartupType Manual }
     }
     foreach ($v in $WrapperSettings) {
-        if (-not (Test-Path $v[0])) { New-Item $v[0] -Force | Out-Null }
-        New-ItemProperty $v[0] -Name $v[1] -Value $v[2] -PropertyType $v[3] -Force | Out-Null
+        if (-not (Set-RegIfNeeded $v[0] $v[1] $v[2] $v[3])) { Write-Host "   Note: Windows didn't allow setting $($v[1]). Continuing without it." -ForegroundColor Yellow }
     }
     # skip the privacy questions Windows asks each new account
     $oobe = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE'
@@ -227,6 +226,7 @@ try {
 } catch {
     Write-Host "`n  SETUP STOPPED" -ForegroundColor Red
     Write-Host "  $($_.Exception.Message)" -ForegroundColor Yellow
+    if ($_.InvocationInfo.ScriptName) { Write-Host "  (at $(Split-Path $_.InvocationInfo.ScriptName -Leaf) line $($_.InvocationInfo.ScriptLineNumber))" }
     try { Show-Details } catch { }
     if (Test-Path $BackupFile) { Write-Host "`n  Run setup again to retry, or '2 - UNINSTALL.cmd' to undo." } else { Write-Host "`n  Nothing on this PC was changed." }
     if ($logging) { Write-Host "  Log: $logFile" }

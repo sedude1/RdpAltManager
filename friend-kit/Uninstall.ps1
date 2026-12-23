@@ -19,7 +19,9 @@ try {
     Get-Process RdpAltManager -ErrorAction SilentlyContinue | Stop-Process -Force
 
     Write-Host '== Putting settings back'
-    foreach ($s in $b.Registry) { Restore-RegState $s }
+    foreach ($s in $b.Registry) {
+        try { Restore-RegState $s } catch { Write-Host "   Couldn't restore $($s.Name): $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
     if ($null -ne $b.StandbyAc)   { powercfg /setacvalueindex SCHEME_CURRENT SUB_SLEEP STANDBYIDLE $b.StandbyAc }
     if ($null -ne $b.HibernateAc) { powercfg /setacvalueindex SCHEME_CURRENT SUB_SLEEP HIBERNATEIDLE $b.HibernateAc }
     powercfg /setactive SCHEME_CURRENT
