@@ -19,13 +19,6 @@ function Test-ThisPc {
     foreach ($n in 'termsrv.dll', 'rdpcorets.dll', 'rdpclip.exe') {
         if (-not (Test-Path "$env:WINDIR\System32\$n")) { $problems += "Windows is missing part of Remote Desktop ($n)." }
     }
-    # Windows 11 23H2 and later lets people uninstall this app, and some "debloat" tools remove it
-    foreach ($n in 'mstsc.exe', 'mstscax.dll') {
-        if (-not (Test-Path "$env:WINDIR\System32\$n")) {
-            $problems += "Windows' own Remote Desktop Connection app is missing ($n), and the alt windows need it.`n     Install it from Microsoft, then run setup again:`n     https://go.microsoft.com/fwlink/?linkid=2247659"
-            break
-        }
-    }
     # are all the kit's files here and undamaged? (-LiteralPath: folder names may contain [ ])
     $list = [IO.Path]::Combine($PSScriptRoot, 'checksums.txt')
     if (-not (Test-Path -LiteralPath $list)) { return $problems + 'Missing file: checksums.txt. Extract the whole zip again.' }
@@ -57,6 +50,45 @@ function Show-Details {
         Where-Object { $_.Message -match 'rdpwrap|RdpAltManager|RDPWrapOffsetFinder' } | Select-Object -First 3)
     if ($seen) { foreach ($e in $seen) { Write-Host "   Defender    : $($e.TimeCreated) $([regex]::Match($e.Message, '(PUA|Trojan|HackTool|RiskWare|PUADlManager|VirTool|Program|Behavior):\S+').Value)" } }
     else { Write-Host '   Defender    : no record of blocking these files' }
+}
+
+# ------------------------------------------------------------------ Remote Desktop Connection (mstsc)
+# Windows' own app that shows the alt windows. Windows 11 23H2 and later lets people uninstall it.
+# Microsoft's page: learn.microsoft.com > "Uninstall and reinstall the built-in Remote Desktop Connection app"
+$RdcUrl = 'https://go.microsoft.com/fwlink/?linkid=2247659'      # Microsoft's 64-bit installer
+
+function Test-RdcMissing {
+    [bool]('mstsc.exe', 'mstscax.dll' | Where-Object { -not (Test-Path "$env:WINDIR\System32\$_") })
+}
+
+function Test-SignedByMicrosoft([string]$File) {
+    $sig = Get-AuthenticodeSignature -LiteralPath $File
+    $sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match '(^|, )O=Microsoft Corporation(,|$)'
+}
+
+function Save-RdcInstaller([string]$File) {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    $ProgressPreference = 'SilentlyContinue'
+    Invoke-WebRequest $RdcUrl -OutFile $File -UseBasicParsing
+}
+
+function Install-Rdc {
+    $byHand = "Install it yourself from Microsoft, then run setup again:`n     $RdcUrl"
+    if ([Environment]::OSVersion.Version.Build -lt 22631) { throw "Windows' Remote Desktop Connection app (mstsc.exe) is missing, and Microsoft's installer needs Windows 11 23H2 or later." }
+    Write-Host "   Windows' own Remote Desktop Connection app is missing, and the alt windows need it."
+    Write-Host '   Setup can download it from Microsoft and install it now.'
+    if ((Read-Host '   Type Y and press Enter to install it') -notmatch '^\s*y') { throw "Remote Desktop Connection is needed. $byHand" }
+    $dir = Join-Path $env:TEMP "rdc-$([guid]::NewGuid().ToString('N'))"
+    New-Item -ItemType Directory $dir | Out-Null
+    try {
+        $exe = Join-Path $dir 'setup.exe'
+        try { Save-RdcInstaller $exe } catch { throw "The download from Microsoft failed ($($_.Exception.Message)). $byHand" }
+        if (-not (Test-SignedByMicrosoft $exe)) { throw "The downloaded file isn't signed by Microsoft, so it was not run. $byHand" }
+        Write-Host "   Installing. When Microsoft's message says it was installed, click OK."
+        Start-Process $exe -Wait
+    } finally { Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue }
+    if (Test-RdcMissing) { throw "Remote Desktop Connection still isn't there. Restart the PC and run setup again. If that doesn't help: $byHand" }
+    Good 'Remote Desktop Connection is installed'
 }
 
 function New-RandomPassword {
@@ -115,6 +147,7 @@ try {
     $problems = @(Test-ThisPc)
     if ($problems.Count) { throw ("This PC isn't ready:`n   - " + ($problems -join "`n   - ")) }
     Good 'Windows and all setup files look fine'
+    if (Test-RdcMissing) { Write-Host "   Note: Windows' Remote Desktop Connection app is missing. Setup will offer to install it from Microsoft." -ForegroundColor Yellow }
     if ($CheckOnly) { Write-Host "`nCheck only: nothing was changed."; exit 0 }
 
     if (-not (Test-IsAdmin)) { throw "Close this and double-click '1 - SETUP.cmd' instead." }
@@ -138,8 +171,9 @@ try {
 '@
     if ((Read-Host "`n  Type Y and press Enter to continue") -notmatch '^\s*y') { Write-Host 'Nothing was changed.'; exit 0 }
 
-    New-Item -ItemType Directory -Force $DataDir | Out-Null
+    if (Test-RdcMissing) { Step 'Remote Desktop Connection'; Install-Rdc }
 
+    New-Item -ItemType Directory -Force $DataDir | Out-Null
 
     Step 'Saving your current settings'
     if (Test-Path $BackupFile) { Good 'Already saved by an earlier run' }
