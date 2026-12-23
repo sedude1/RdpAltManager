@@ -281,8 +281,21 @@ namespace RdpAltManager
         }
 
         // ---------------------------------------------------------------- launching
+        DateTime mstscWarned = DateTime.MinValue;
+
         bool Launch(AltState s, bool manual)
         {
+            if (!File.Exists(Mstsc))
+            {
+                // Windows 11 23H2 and later lets people uninstall Remote Desktop Connection
+                if (manual || (DateTime.Now - mstscWarned).TotalMinutes >= 5)
+                {
+                    mstscWarned = DateTime.Now;
+                    Log.Write(s.Alt.User + ": can't open, " + Mstsc + " is missing. Install Remote Desktop Connection from Microsoft: https://go.microsoft.com/fwlink/?linkid=2247659");
+                    Notify("Windows' Remote Desktop Connection app is missing, so alts can't open. Run '1 - SETUP.cmd' again to install it.", true);
+                }
+                return false;
+            }
             if (string.IsNullOrEmpty(s.Alt.PasswordDpapi))
             {
                 string imported = null;
