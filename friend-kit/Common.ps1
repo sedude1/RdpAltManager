@@ -1,5 +1,5 @@
 # Shared by Setup.ps1 and Uninstall.ps1. Keep this file plain ASCII (Windows PowerShell 5.1).
-$KitVersion = 'kit 4, 2026-12-23'
+$KitVersion = 'kit 5, 2026-12-23'
 $DataDir    = 'C:\ProgramData\RdpAltManager'
 $ConfigFile = Join-Path $DataDir 'config.json'
 $BackupFile = Join-Path $DataDir 'before-setup.json'

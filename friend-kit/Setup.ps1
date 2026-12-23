@@ -19,6 +19,13 @@ function Test-ThisPc {
     foreach ($n in 'termsrv.dll', 'rdpcorets.dll', 'rdpclip.exe') {
         if (-not (Test-Path "$env:WINDIR\System32\$n")) { $problems += "Windows is missing part of Remote Desktop ($n)." }
     }
+    # Windows 11 23H2 and later lets people uninstall this app, and some "debloat" tools remove it
+    foreach ($n in 'mstsc.exe', 'mstscax.dll') {
+        if (-not (Test-Path "$env:WINDIR\System32\$n")) {
+            $problems += "Windows' own Remote Desktop Connection app is missing ($n), and the alt windows need it.`n     Install it from Microsoft, then run setup again:`n     https://go.microsoft.com/fwlink/?linkid=2247659"
+            break
+        }
+    }
     # are all the kit's files here and undamaged? (-LiteralPath: folder names may contain [ ])
     $list = [IO.Path]::Combine($PSScriptRoot, 'checksums.txt')
     if (-not (Test-Path -LiteralPath $list)) { return $problems + 'Missing file: checksums.txt. Extract the whole zip again.' }

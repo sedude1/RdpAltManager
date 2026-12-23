@@ -48,6 +48,11 @@ IF SOMETHING GOES WRONG
 -----------------------
 - Alts stopped working after a Windows update: restart the PC. It
   repairs itself about 30 seconds after startup and needs internet.
+- Alts won't open, or setup says Remote Desktop Connection is missing:
+  press Win + R, type mstsc and press Enter. If Windows can't find it,
+  install Microsoft's own Remote Desktop Connection app (64-bit):
+  https://go.microsoft.com/fwlink/?linkid=2247659
+  Then run setup again, or double-click the dot if setup had finished.
 - Still broken: run "1 - SETUP.cmd" again. It keeps your alts.
 - Add more alts: run "1 - SETUP.cmd" again.
 - If setup stops, send a screenshot of its "Details" section, or the
