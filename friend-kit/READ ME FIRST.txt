@@ -1,0 +1,84 @@
+RDPALTMANAGER - RUN ROBLOX ALTS IN THEIR OWN WINDOWS
+====================================================
+
+Each alt gets its own Windows desktop in a window, so a macro in one
+doesn't move the mouse in another or in your main desktop.
+
+You need: 64-bit Windows 10 or 11 and an administrator account.
+This was built on Windows 11 Pro. Windows Home hasn't been tested.
+
+
+INSTALL
+-------
+1. Right-click the zip > Extract All. Don't run it from inside the zip.
+2. Double-click "1 - SETUP.cmd" and click Yes when Windows asks.
+   Windows may say it doesn't recognise the file, because it isn't
+   signed by a company. Only continue if you got this zip directly from
+   a friend you trust.
+3. Type Y, then press Enter at each question to use the defaults.
+
+
+FIRST RUN
+---------
+1. Find the coloured dot next to the clock (maybe under the ^ arrow).
+2. Double-click it. Each alt opens in its own window. The first time
+   takes a minute or two while Windows creates the desktop.
+   Windows may show a Remote Desktop message first. Check that the
+   address starts with 127.0.0 (this PC), then choose to continue.
+3. Inside EACH alt window:
+     - open the browser and install Roblox
+     - sign in to that alt's Roblox account (one account per window)
+     - download your macro from its official page and set it up
+   You can copy and paste between your desktop and the alts.
+
+
+EVERY DAY
+---------
+- Double-click the dot to start all alts.
+- MINIMISE the alt windows. If you close one, the app reopens it.
+- Dot colours: green = all running, yellow = some, grey = none,
+  red = a password was rejected.
+- Right-click the dot > an alt > Sign out when you're finished.
+- More options are in the right-click menu. "eco" mode is 1366x768 and
+  "performance" is 1920x1080. If your macro needs a certain resolution,
+  pick the mode that matches.
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+- Alts stopped working after a Windows update: restart the PC. It
+  repairs itself about 30 seconds after startup and needs internet.
+- Still broken: run "1 - SETUP.cmd" again. It keeps your alts.
+- Add more alts: run "1 - SETUP.cmd" again.
+- If setup stops, send a screenshot of its "Details" section, or the
+  setup-log.txt it saves next to "1 - SETUP.cmd".
+
+
+ANTIVIRUS
+---------
+RDP Wrapper changes how Windows' Remote Desktop service loads, so some
+antivirus programs block it. Microsoft Defender's name for it is
+PUA:Win32/RDPWrap ("potentially unwanted app"). If yours blocks it,
+setup stops and won't work around it. Don't turn your antivirus off just
+because this file or a friend says so. Look up "RDP Wrapper stascorp"
+and decide for yourself whether you want it on your PC.
+
+
+GOOD TO KNOW
+------------
+- Several desktops at once isn't something Microsoft licenses or
+  supports on normal Windows.
+- Macros are at your own risk under Roblox's and each game's rules.
+- Setup doesn't open your firewall. Never forward port 3389 on your
+  router.
+- To remove everything, run "2 - UNINSTALL.cmd". Your alt accounts stay
+  until you delete them in Settings.
+
+
+WHAT'S IN THE ZIP
+-----------------
+files\app      the tray app
+files\tools    RDPWrapOffsetFinder (github.com/llccd/RDPWrapOffsetFinder)
+               and Microsoft's Visual C++ runtime
+files\wrapper  RDP Wrapper Library by Stas'M (github.com/stascorp/rdpwrap)
+files\*.ps1    the setup scripts, readable in Notepad
