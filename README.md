@@ -14,6 +14,7 @@ Get **RdpAltManager-Friend-Kit.zip** from [Releases](../../releases/latest). Don
 
 - **Early version.** It works on the PC it was built on, but a full install on a fresh PC hasn't been confirmed yet.
 - **Needs** 64-bit Windows 10 (1903 or newer) or Windows 11, and an administrator account. Built on Windows 11 Pro; Home is untested.
+- **Needs Windows' Remote Desktop Connection app** (`mstsc.exe`). Windows normally has it, but it can be uninstalled on Windows 11 23H2 and later. If it's missing, setup offers to download and install it from Microsoft. You can also get it from [Microsoft's reinstall page](https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/uninstall-remote-desktop-connection).
 - **Includes RDP Wrapper**, a third-party tool that changes how Windows' Remote Desktop service loads. Microsoft Defender may flag it as `PUA:Win32/RDPWrap` (potentially unwanted app). Decide for yourself whether you want it. Don't turn your antivirus off for it.
 - **Not supported by Microsoft.** Several desktops at once isn't something Microsoft licenses or supports on normal Windows.
 - **Macros are at your own risk** under Roblox's and each game's rules.
